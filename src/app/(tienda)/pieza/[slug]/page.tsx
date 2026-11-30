@@ -82,7 +82,7 @@ export default async function ProductPage({ params }: Props) {
     <>
     {wide && (
       <section className="relative hidden h-[min(88svh,62.5vw)] bg-papel md:block" aria-label="La pieza en sala">
-        <Image src={wide.url} alt={wide.alt} fill priority sizes="100vw" className="object-cover" />
+        <Image src={wide.url} alt={wide.alt} fill priority sizes="100vw" className="object-cover object-[50%_30%]" />
         <span className="absolute right-3 bottom-3 bg-marfil/80 px-2 py-1 text-[0.7rem]">Montaje con la fotografía real de la pieza</span>
       </section>
     )}
