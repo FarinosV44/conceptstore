@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AxisShape } from "@/components/AxisShape";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { InquiryForm } from "@/components/InquiryForm";
 import { ProductCard } from "@/components/ProductCard";
 import { certaintyLabel, displayClaim } from "@/domains/catalog/claims";
 import { availability, getProductBySlug, relatedByAxes } from "@/domains/catalog/queries";
@@ -26,7 +27,7 @@ const conditionLabel: Record<string, string> = {
   GOOD: "Bueno, con señales de uso",
   FAIR: "Aceptable, con desgaste visible",
   RESTORED: "Restaurado",
-  UNKNOWN: "Pendiente de revisar",
+  UNKNOWN: "Te lo detallamos al consultar",
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -54,11 +55,20 @@ export default async function ProductPage({ params }: Props) {
   const related = await relatedByAxes(p.id, p.axes.map((x) => x.axisId));
 
   const author = displayClaim("author", p.claims);
-  const dating = p.dateFrom || p.dateTo ? { text: formatDating(p.dateFrom, p.dateTo), certainty: "HYPOTHESIS" as const } : displayClaim("dating", p.claims);
+  // Un dato verificado (p. ej. fecha inscrita en la obra) manda sobre el rango estimado.
+  const datingClaim = displayClaim("dating", p.claims);
+  const dating =
+    datingClaim.certainty === "VERIFIED" || (p.dateFrom == null && p.dateTo == null)
+      ? datingClaim
+      : { text: formatDating(p.dateFrom, p.dateTo), certainty: "HYPOTHESIS" as const };
   const provenance = displayClaim("provenance", p.claims);
   const showHistoric = p.kind !== "OBJECT" || p.claims.length > 0;
 
   const facts: [string, React.ReactNode][] = [
+    ...(p.artwork?.technique ? [["Técnica", p.artwork.technique] as [string, string]] : []),
+    ...(p.artwork?.signature ? [["Firma", p.artwork.signature] as [string, string]] : []),
+    ...(p.design?.designer ? [["Diseño", p.design.designer] as [string, string]] : []),
+    ...(p.design?.manufacturer ? [["Fabricante", p.design.manufacturer] as [string, string]] : []),
     ["Medidas", formatDimensions(p.widthCm, p.heightCm, p.depthCm) + (p.widthCm ? " (ancho × alto × fondo)" : "")],
     ["Materiales", p.materials.length ? p.materials.join(", ") : "Pendiente de confirmar"],
     ["Estado", conditionLabel[p.condition] + (p.conditionNotes ? `. ${p.conditionNotes}` : "")],
@@ -108,15 +118,10 @@ export default async function ProductPage({ params }: Props) {
           <p className={`mt-4 text-sm ${a.tone === "reserved" ? "text-ocre" : ""}`}>{a.label}</p>
 
           <div className="mt-6 grid gap-3">
-            {a.buyable && p.saleMode === "BUY_NOW" && (
-              // La cesta real llega con Stripe (issue #9)
-              <Link href={`/cesta?anadir=${p.id}`} className="block w-full bg-tinta py-4 text-center text-lg text-marfil hover:bg-cobalto">
-                Añadir a la cesta
-              </Link>
-            )}
-            {a.buyable && p.saleMode === "ASSISTED" && (
-              <a href="#consulta" className="block w-full bg-tinta py-4 text-center text-lg text-marfil hover:bg-cobalto">
-                Consultar esta pieza
+            {a.buyable && (
+              // Sin pago online todavía (issue #9): la compra se cierra por solicitud
+              <a href="#solicitud" className="block w-full bg-tinta py-4 text-center text-lg text-marfil hover:bg-cobalto">
+                {p.saleMode === "ASSISTED" ? "Consultar esta obra" : "Quiero esta pieza"}
               </a>
             )}
             {!a.buyable && (
@@ -205,12 +210,15 @@ export default async function ProductPage({ params }: Props) {
             </p>
           )}
 
-          {p.saleMode === "ASSISTED" && (
-            <div id="consulta" className="mt-10 border-t border-tinta pt-6">
-              <h2 className="text-lg font-medium">Consultar esta pieza</h2>
-              <p className="mt-2 text-sm">
-                El formulario de consulta y la reserva con especialista llegan con el issue #10. Mientras tanto, escríbenos indicando la referencia {p.sku}.
+          {a.buyable && (
+            <div id="solicitud" className="mt-10 scroll-mt-6 border-t border-tinta pt-6">
+              <h2 className="text-lg font-medium">{p.saleMode === "ASSISTED" ? "Consultar esta obra" : "Quiero esta pieza"}</h2>
+              <p className="mt-2 mb-5 text-sm">
+                {p.saleMode === "ASSISTED"
+                  ? "Te contamos lo que sabemos de la obra, te mandamos más fotos y te damos presupuesto de envío y seguro antes de cualquier pago."
+                  : "Déjanos tus datos y te escribimos para confirmar disponibilidad, envío y forma de pago. Mientras tanto no la vendemos a nadie más."}
               </p>
+              <InquiryForm productId={p.id} assisted={p.saleMode === "ASSISTED"} />
             </div>
           )}
         </section>

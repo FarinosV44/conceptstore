@@ -272,6 +272,29 @@ export const processedWebhookEvents = pgTable("processed_webhook_events", {
   processedAt: timestamp("processed_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+// ---------- Solicitudes de compra ----------
+// Mientras no haya pago online (issue #9), quien quiere una pieza deja sus datos
+// y se le contesta desde el panel. También sirve para la venta asistida de obra.
+
+export const inquiryStatusEnum = pgEnum("inquiry_status", ["NEW", "ANSWERED", "CLOSED"]);
+
+export const inquiries = pgTable(
+  "inquiries",
+  {
+    id: id(),
+    productId: text("product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    email: text("email").notNull(),
+    phone: text("phone"),
+    message: text("message"),
+    status: inquiryStatusEnum("status").notNull().default("NEW"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("inquiries_status_idx").on(t.status)],
+);
+
 // ---------- Home administrable y newsletter ----------
 
 export const homeSections = pgTable(
@@ -317,6 +340,9 @@ export const productAxesRelations = relations(productAxes, ({ one }) => ({
 }));
 export const categoriesRelations = relations(categories, ({ many }) => ({ products: many(productCategories) }));
 export const axesRelations = relations(axes, ({ many }) => ({ products: many(productAxes) }));
+export const inquiriesRelations = relations(inquiries, ({ one }) => ({
+  product: one(products, { fields: [inquiries.productId], references: [products.id] }),
+}));
 export const claimsRelations = relations(claims, ({ one }) => ({
   product: one(products, { fields: [claims.productId], references: [products.id] }),
 }));
