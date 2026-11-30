@@ -12,8 +12,11 @@ La web se aloja en Hostinger como *Node.js web app* y la base de datos va en Sup
 
 ## 1. Base de datos (Supabase)
 
+> **Estado (30-11-2026):** el proyecto `objeta` ya existe en la organización Praetoria (plan gratuito, Fráncfort, ref `ncfmqeeolkarauewnsoh`) y tiene aplicadas las migraciones `0000_init` y `0001_enable_rls`. Empieza en el punto 1b.
+
 1. Crea un proyecto llamado `objeta` en la región **Central EU (Frankfurt)**. Apunta la contraseña de la base de datos en tu gestor de contraseñas.
-2. En **Connect**, copia la cadena del **Transaction pooler** (puerto `6543`). Tiene esta forma:
+   1b. Si el proyecto lo creó Claude, nadie conoce su contraseña: ve a **Project Settings → Database → Reset database password**, genera una y guárdala en tu gestor.
+2. En **Connect**, copia la cadena del **Transaction pooler** (puerto `6543`). Tiene esta forma (el host exacto, `aws-0-…` o `aws-1-…`, cópialo de Supabase):
    `postgresql://postgres.<ref>:<CONTRASEÑA>@aws-0-eu-central-1.pooler.supabase.com:6543/postgres`
    Hay que usar el pooler y no la conexión directa (`db.<ref>.supabase.co`), porque la directa es solo IPv6 y Hostinger conecta por IPv4.
 3. Añade `?sslmode=require` al final de la cadena.
@@ -69,6 +72,10 @@ No actives `ALLOW_INDEXING` ni los pagos reales hasta tener:
 - textos legales revisados (issue #12),
 - Stripe en modo live autorizado y verificado (issue #9),
 - la marca OBJETA comprobada en OEPM/EUIPO (issue #2).
+
+## Seguridad de la base de datos
+
+Supabase publica el esquema `public` por su API REST a cualquiera que tenga la clave `anon` del proyecto. La migración `0001_enable_rls` activa RLS sin políticas en todas las tablas: esa API no ve nada y la app, que conecta como `postgres`, funciona igual. Toda tabla nueva debe activar RLS en su migración. El aviso «RLS Enabled No Policy» del panel de Supabase es esperado.
 
 ## Limitaciones conocidas en Hostinger
 
