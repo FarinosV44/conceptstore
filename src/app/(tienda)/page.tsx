@@ -23,7 +23,11 @@ export default async function Home() {
   const hero = sections.find((s) => s.key === "hero");
   const heroTitle = hero?.title ?? "Los objetos también cuentan quiénes somos";
   const [w1, w2, ...rest] = heroTitle.split(" ");
-  const heroPieces = newest.filter((p) => p.images[0]).slice(0, 2);
+  // Dos piezas con fotos distintas para el manifiesto
+  const heroPieces = newest
+    .filter((p) => p.images[0])
+    .filter((p, i, all) => all.findIndex((q) => q.images[0].url === p.images[0].url) === i)
+    .slice(0, 2);
 
   const blocks: Record<string, React.ReactNode> = {
     hero: (

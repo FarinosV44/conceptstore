@@ -225,13 +225,14 @@ const { db, client } = createDb();
 async function main() {
   const email = process.env.SEED_ADMIN_EMAIL;
   const password = process.env.SEED_ADMIN_PASSWORD;
-  if (!email || !password || password.length < 12)
-    throw new Error("Define SEED_ADMIN_EMAIL y SEED_ADMIN_PASSWORD (mínimo 12 caracteres) en .env");
-
-  await db
-    .insert(s.users)
-    .values({ email, name: "Administración", role: "ADMIN", passwordHash: await bcrypt.hash(password, 12) })
-    .onConflictDoNothing();
+  if (email && password && password.length >= 12) {
+    await db
+      .insert(s.users)
+      .values({ email, name: "Administración", role: "ADMIN", passwordHash: await bcrypt.hash(password, 12) })
+      .onConflictDoNothing();
+  } else {
+    console.warn("Sin SEED_ADMIN_EMAIL/SEED_ADMIN_PASSWORD (mín. 12 caracteres): no se crea el usuario del panel.");
+  }
 
   for (const [i, c] of categories.entries())
     await db.insert(s.categories).values({ ...c, position: i }).onConflictDoUpdate({ target: s.categories.slug, set: c });

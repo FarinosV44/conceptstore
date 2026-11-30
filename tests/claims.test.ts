@@ -39,3 +39,27 @@ describe("datos sin documentar", () => {
     expect(formatDimensions("22", "34.5", null)).toBe("22 × 34,5 cm");
   });
 });
+
+import { piezas } from "@/db/catalogo";
+
+describe("catálogo real", () => {
+  it("cada pieza tiene foto con texto alternativo, categoría y motivo en cada eje", () => {
+    for (const p of piezas) {
+      expect(p.images.length).toBeGreaterThan(0);
+      for (const img of p.images) expect(img.alt.length).toBeGreaterThan(20);
+      expect(p.primaryCategory).toBeTruthy();
+      for (const a of p.axes) expect(a.rationale.length).toBeGreaterThan(20);
+    }
+  });
+  it("ningún texto público afirma autenticidad o época sin respaldo verificado", () => {
+    for (const p of piezas) {
+      const text = [p.product.title, p.product.shortDescription, p.product.curatorialText].join(" ");
+      const claims = (p.claims ?? []).map((c) => ({ field: c.field, value: c.value, certainty: c.certainty, evidence: c.evidence ?? null }));
+      expect(findUnsupportedTerms(text, claims)).toEqual([]);
+    }
+  });
+  it("los SKU y slugs son únicos", () => {
+    expect(new Set(piezas.map((p) => p.product.sku)).size).toBe(piezas.length);
+    expect(new Set(piezas.map((p) => p.product.slug)).size).toBe(piezas.length);
+  });
+});

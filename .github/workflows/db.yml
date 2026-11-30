@@ -15,6 +15,10 @@ on:
         description: "Incluir las 8 piezas de demostración ficticias"
         type: boolean
         default: false
+      catalogo:
+        description: "Cargar o actualizar las piezas reales de src/db/catalogo.ts"
+        type: boolean
+        default: false
 
 jobs:
   migrate:
@@ -39,3 +43,6 @@ jobs:
           SEED_ADMIN_EMAIL: ${{ secrets.SEED_ADMIN_EMAIL }}
           SEED_ADMIN_PASSWORD: ${{ secrets.SEED_ADMIN_PASSWORD }}
         run: npx tsx src/db/seed.ts
+      - name: Catálogo real
+        if: ${{ inputs.catalogo }}
+        run: npx tsx src/db/catalogo.ts

@@ -15,7 +15,8 @@
     "test": "vitest run",
     "db:migrate": "tsx --env-file=.env src/db/migrate.ts",
     "db:seed": "tsx --env-file=.env src/db/seed.ts",
-    "db:generate": "drizzle-kit generate"
+    "db:generate": "drizzle-kit generate",
+    "db:catalogo": "tsx --env-file=.env src/db/catalogo.ts"
   },
   "dependencies": {
     "@fontsource-variable/newsreader": "^5.3.0",

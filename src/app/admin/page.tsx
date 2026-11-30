@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { desc } from "drizzle-orm";
 import { getDb } from "@/db";
-import { products } from "@/db/schema";
+import { inquiries, products } from "@/db/schema";
 import { logout, requireSession } from "@/domains/admin/auth";
 import { formatPrice } from "@/lib/format";
 
@@ -20,7 +20,13 @@ const statusLabel: Record<string, string> = {
 
 export default async function AdminHome() {
   const session = await requireSession();
-  const rows = await getDb().select().from(products).orderBy(desc(products.updatedAt)).limit(100);
+  const db = getDb();
+  const rows = await db.select().from(products).orderBy(desc(products.updatedAt)).limit(100);
+  const requests = await db.query.inquiries.findMany({
+    orderBy: desc(inquiries.createdAt),
+    limit: 50,
+    with: { product: { columns: { title: true, slug: true, sku: true } } },
+  });
   return (
     <main className="mx-auto max-w-6xl px-4 py-8">
       <header className="flex flex-wrap items-center justify-between gap-4 border-b border-tinta pb-4">
@@ -38,8 +44,35 @@ export default async function AdminHome() {
         </nav>
       </header>
 
-      <div className="mt-8 flex flex-wrap items-baseline justify-between gap-4">
-        <h1 className="titular">Piezas</h1>
+      <section aria-labelledby="h-solicitudes" className="mt-8">
+        <h1 id="h-solicitudes" className="titular">Solicitudes</h1>
+        {requests.length === 0 ? (
+          <p className="mt-4 text-piedra">Todavía no ha llegado ninguna solicitud.</p>
+        ) : (
+          <ul className="mt-4 divide-y divide-tinta/15 border-y border-tinta">
+            {requests.map((r) => (
+              <li key={r.id} className="grid gap-1 py-4 md:grid-cols-[10rem_1fr_1fr]">
+                <span className="text-sm text-piedra">
+                  {r.createdAt.toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short", timeZone: "Europe/Madrid" })}
+                  {r.status === "NEW" && <span className="ml-2 bg-ocre px-1 text-tinta">nueva</span>}
+                </span>
+                <span>
+                  <Link href={`/pieza/${r.product.slug}`} className="hover:underline">{r.product.title}</Link>
+                  <span className="block text-sm text-piedra">{r.product.sku}</span>
+                </span>
+                <span>
+                  {r.name} · <a href={`mailto:${r.email}?subject=${encodeURIComponent(r.product.title)}`} className="underline">{r.email}</a>
+                  {r.phone && <> · <a href={`tel:${r.phone}`} className="underline">{r.phone}</a></>}
+                  {r.message && <span className="block text-sm">{r.message}</span>}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <div className="mt-12 flex flex-wrap items-baseline justify-between gap-4">
+        <h2 className="titular">Piezas</h2>
         {/* El asistente «Subir una pieza» se implementa en el issue #6 */}
         <span className="text-sm text-piedra">Alta de piezas: próximo PR (issue #6)</span>
       </div>
