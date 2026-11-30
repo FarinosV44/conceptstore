@@ -17,6 +17,19 @@ const csp = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Hostinger fuerza output "standalone"; se declara también aquí para builds locales equivalentes.
+  output: "standalone",
+  // Dominio sin www -> www (una sola versión canónica para SEO).
+  async redirects() {
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "arteyobjetos.es" }],
+        destination: "https://www.arteyobjetos.es/:path*",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {

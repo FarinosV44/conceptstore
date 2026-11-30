@@ -243,7 +243,10 @@ async function main() {
 
   await db.delete(s.products).where(inArray(s.products.sku, demos.map((d) => d.sku)));
 
-  for (const d of demos) {
+  // En producción las piezas demo no se cargan salvo SEED_DEMO=true.
+  const withDemos = process.env.SEED_DEMO === "true" || (process.env.SEED_DEMO !== "false" && process.env.NODE_ENV !== "production");
+
+  for (const d of withDemos ? demos : []) {
     const [p] = await db
       .insert(s.products)
       .values({
@@ -293,7 +296,7 @@ async function main() {
     .set({ title: "Los objetos también cuentan quiénes somos" })
     .where(eq(s.homeSections.key, "hero"));
 
-  console.log(`Seed listo: ${categories.length} categorías, ${axes.length} ejes, ${demos.length} piezas demo.`);
+  console.log(`Seed listo: ${categories.length} categorías, ${axes.length} ejes, ${withDemos ? demos.length : 0} piezas demo.`);
 }
 
 main()

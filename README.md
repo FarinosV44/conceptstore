@@ -2,7 +2,7 @@
 
 Tienda de arte original, objetos de diseño, mobiliario vintage y antigüedades, con una segunda navegación curatorial por seis narrativas: Territorio, Cuerpo, Memoria, Periferias, Materia y Diálogos.
 
-> El nombre OBJETA y el dominio arteyobjetos.es son **provisionales**. No se han verificado ni la disponibilidad del dominio ni el registro de la marca (issue #2).
+> Dominio: **www.arteyobjetos.es**. El nombre OBJETA sigue siendo provisional: falta verificar la marca en OEPM/EUIPO (issue #2).
 
 Roadmap: issue #21.
 
@@ -40,16 +40,13 @@ docker run -d --name objeta-db -e POSTGRES_USER=objeta -e POSTGRES_PASSWORD=obje
 
 ## Despliegue
 
-1. Crea una base de datos Postgres gestionada (Supabase, Neon o similar) y copia su `DATABASE_URL`.
-2. En Vercel (u otro host Node), importa el repositorio y define las variables de `.env.example`. `SESSION_SECRET` se genera con `openssl rand -base64 48`.
-3. Ejecuta `npm run db:migrate` contra la base de producción antes del primer despliegue y en cada cambio de esquema.
-4. No pongas `ALLOW_INDEXING=true` hasta tener dominio definitivo, textos legales revisados (issue #12) y catálogo real.
-5. Stripe se queda en modo test hasta autorización expresa, claves live y revisión jurídica (issue #9).
+Producción en Hostinger (Node.js web app) con base de datos PostgreSQL en Supabase. Paso a paso: [docs/despliegue-hostinger.md](docs/despliegue-hostinger.md).
 
 ## Documentación
 
 - [Arquitectura y reglas de datos](docs/arquitectura.md)
 - [ADR 0001 · Stack](docs/adr/0001-stack.md)
+- [Despliegue en Hostinger](docs/despliegue-hostinger.md)
 
 ## Principios que el código hace cumplir
 

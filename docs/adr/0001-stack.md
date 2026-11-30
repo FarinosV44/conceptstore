@@ -12,7 +12,7 @@ Tienda de arte, diseño y antigüedades con catálogo pequeño pero valioso, muc
 - **PostgreSQL** como fuente de verdad, compatible con Supabase o cualquier Postgres gestionado.
 - **Drizzle ORM** con migraciones SQL versionadas en `drizzle/`.
 - **Almacenamiento de imágenes** (issue #6/#8): bucket S3 compatible (Supabase Storage o Cloudflare R2) con originales inmutables y derivados en carpetas separadas.
-- **Despliegue**: Vercel o cualquier host Node 20+. Base de datos fuera del host de la web.
+- **Despliegue**: Hostinger (Node.js web app, plan Business o Cloud), con la base de datos fuera del host de la web, en Supabase. Hostinger solo ofrece MySQL en sus planes web. Ver `docs/despliegue-hostinger.md`.
 - **Auth del panel**: usuario/contraseña con bcrypt, cookie de sesión firmada (JWT HS256, httpOnly) y roles ADMIN/EDITOR. El middleware bloquea `/admin`.
 
 ## Alternativas descartadas
