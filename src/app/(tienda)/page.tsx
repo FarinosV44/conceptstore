@@ -1,10 +1,10 @@
-import Image from "next/image";
 import Link from "next/link";
 import { AxisShape } from "@/components/AxisShape";
 import { NewsletterForm } from "@/components/NewsletterForm";
 import { ProductCard } from "@/components/ProductCard";
 import { site } from "@/config/site";
-import { getHomeSections, listAxes, listCategories, listProducts } from "@/domains/catalog/queries";
+import { Sala } from "@/components/Sala";
+import { cardImage, getHomeSections, listAxes, listCategories, listProducts, stageImage } from "@/domains/catalog/queries";
 import { formatPrice } from "@/lib/format";
 
 export const revalidate = 60;
@@ -22,51 +22,55 @@ export default async function Home() {
 
   const hero = sections.find((s) => s.key === "hero");
   const heroTitle = hero?.title ?? "Los objetos también cuentan quiénes somos";
-  const [w1, w2, ...rest] = heroTitle.split(" ");
-  // Dos piezas con fotos distintas para el manifiesto
-  const heroPieces = newest
-    .filter((p) => p.images[0])
-    .filter((p, i, all) => all.findIndex((q) => q.images[0].url === p.images[0].url) === i)
+  // Salas: piezas reales con montaje apaisado, la más cara primero
+  const salas = newest
+    .filter((p) => !p.isDemo && p.status !== "SOLD" && stageImage(p.images))
+    .sort((a, b) => b.priceCents - a.priceCents)
+    .filter((p, i, all) => all.findIndex((q) => stageImage(q.images)!.url === stageImage(p.images)!.url) === i)
     .slice(0, 2);
+  const manifesto = <h1 className="manifiesto !text-[clamp(2.6rem,6.2vw,7.2rem)]">{heroTitle}</h1>;
 
   const blocks: Record<string, React.ReactNode> = {
     hero: (
-      <section key="hero" aria-labelledby="manifiesto" className="px-4 pb-10 pt-8 md:px-8 md:pt-14">
-        {/* El manifiesto con dos piezas reales incrustadas en la frase: desde aquí, un clic a la ficha */}
-        <h1 id="manifiesto" className="manifiesto">
-          <span>{w1} {w2} </span>
-          {heroPieces[0] && (
-            <Link
-              href={`/pieza/${heroPieces[0].slug}`}
-              className="relative mx-1 inline-block h-[0.8em] w-[0.64em] translate-y-[0.08em] overflow-hidden bg-papel align-baseline outline-offset-8"
-              aria-label={`Ver ${heroPieces[0].title}`}
-            >
-              <Image src={heroPieces[0].images[0].url} unoptimized={heroPieces[0].images[0].url.endsWith(".svg")} alt="" fill sizes="20vw" priority className="object-cover" />
-            </Link>
-          )}{" "}
-          <span>{rest.slice(0, -1).join(" ")} </span>
-          {heroPieces[1] && (
-            <Link
-              href={`/pieza/${heroPieces[1].slug}`}
-              className="relative mx-1 inline-block h-[0.8em] w-[1.1em] translate-y-[0.08em] overflow-hidden bg-papel align-baseline"
-              aria-label={`Ver ${heroPieces[1].title}`}
-            >
-              <Image src={heroPieces[1].images[0].url} unoptimized={heroPieces[1].images[0].url.endsWith(".svg")} alt="" fill sizes="25vw" priority className="object-cover" />
-            </Link>
-          )}{" "}
-          <span>{rest.at(-1)}</span>
-        </h1>
-        <div className="mt-10 grid gap-px border border-tinta bg-tinta md:grid-cols-2">
-          <Link href="/arte" className="group flex flex-col gap-2 bg-marfil p-6 sm:flex-row sm:items-end sm:justify-between hover:bg-cobalto hover:text-marfil md:p-8">
+      <div key="hero">
+        {salas[0] ? (
+          <Sala
+            wide={stageImage(salas[0].images)!}
+            tall={cardImage(salas[0].images)}
+            href={`/pieza/${salas[0].slug}`}
+            title={salas[0].title}
+            priceCents={salas[0].priceCents}
+            cta={salas[0].saleMode === "ASSISTED" ? "Ver la obra y consultar" : "Ver la pieza"}
+            headline={manifesto}
+            priority
+          />
+        ) : (
+          <div className="px-4 pt-10 pb-6 md:px-8">{manifesto}</div>
+        )}
+        <div className="grid gap-px border-y border-tinta bg-tinta md:grid-cols-2">
+          <Link href="/arte" className="flex flex-col gap-2 bg-marfil p-6 hover:bg-cobalto hover:text-marfil sm:flex-row sm:items-end sm:justify-between md:p-8">
             <span className="titular">Arte</span>
             <span className="text-sm">Obras únicas, pintura, escultura, papel</span>
           </Link>
-          <Link href="/objetos-de-diseno" className="group flex flex-col gap-2 bg-marfil p-6 sm:flex-row sm:items-end sm:justify-between hover:bg-tinta hover:text-marfil md:p-8">
+          <Link href="/objetos-de-diseno" className="flex flex-col gap-2 bg-marfil p-6 hover:bg-tinta hover:text-marfil sm:flex-row sm:items-end sm:justify-between md:p-8">
             <span className="titular">Objetos</span>
             <span className="text-sm">Diseño, cerámica, luz, mobiliario</span>
           </Link>
         </div>
-      </section>
+        {salas[1] && (
+          <div className="mt-16 md:mt-24">
+            <Sala
+              wide={stageImage(salas[1].images)!}
+              tall={cardImage(salas[1].images)}
+              href={`/pieza/${salas[1].slug}`}
+              title={salas[1].title}
+              priceCents={salas[1].priceCents}
+              cta="Ver la pieza"
+              tone="dark"
+            />
+          </div>
+        )}
+      </div>
     ),
     nuevas: newest.length > 0 && (
       <section key="nuevas" aria-labelledby="h-nuevas" className="px-4 py-12 md:px-8">

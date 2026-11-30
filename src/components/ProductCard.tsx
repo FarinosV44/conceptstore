@@ -1,10 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
-import { availability, type CardProduct } from "@/domains/catalog/queries";
+import { availability, cardImage, type CardProduct } from "@/domains/catalog/queries";
 import { formatPrice } from "@/lib/format";
 
 export function ProductCard({ p, priority = false, sizes = "(min-width: 1024px) 25vw, 50vw" }: { p: CardProduct; priority?: boolean; sizes?: string }) {
-  const img = p.images[0];
+  const img = cardImage(p.images);
   const a = availability(p);
   const category = p.categories[0]?.category.name;
   return (

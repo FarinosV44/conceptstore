@@ -156,8 +156,12 @@ export const productAxes = pgTable(
   (t) => [primaryKey({ columns: [t.productId, t.axisId] })],
 );
 
-/** DOCUMENTARY: fotografía real, nunca alterada. AI_SCENE: ambientación IA, siempre rotulada. */
-export const imageKindEnum = pgEnum("image_kind", ["DOCUMENTARY", "AI_SCENE"]);
+/**
+ * DOCUMENTARY: fotografía real (solo recorte, enderezado o balance de blancos).
+ * STAGED: montaje con la foto real de la pieza en una sala dibujada; se rotula como montaje.
+ * AI_SCENE: ambientación generada con IA, siempre rotulada y con aprobación humana.
+ */
+export const imageKindEnum = pgEnum("image_kind", ["DOCUMENTARY", "AI_SCENE", "STAGED"]);
 
 export const productImages = pgTable("product_images", {
   id: id(),

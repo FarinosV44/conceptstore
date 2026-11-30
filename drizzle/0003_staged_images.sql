@@ -1,0 +1,1 @@
+ALTER TYPE "public"."image_kind" ADD VALUE 'STAGED';

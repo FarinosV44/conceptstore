@@ -7,7 +7,7 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { InquiryForm } from "@/components/InquiryForm";
 import { ProductCard } from "@/components/ProductCard";
 import { certaintyLabel, displayClaim } from "@/domains/catalog/claims";
-import { availability, getProductBySlug, relatedByAxes } from "@/domains/catalog/queries";
+import { availability, getProductBySlug, relatedByAxes, stageImage } from "@/domains/catalog/queries";
 import { formatDating, formatDimensions, formatPrice } from "@/lib/format";
 
 export const revalidate = 60;
@@ -33,7 +33,7 @@ const conditionLabel: Record<string, string> = {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = await getProductBySlug((await params).slug);
   if (!p) return {};
-  const img = p.images.find((i) => i.kind === "DOCUMENTARY");
+  const img = stageImage(p.images) ?? p.images.find((i) => i.kind === "DOCUMENTARY");
   return {
     title: p.seoTitle ?? p.title,
     description: p.seoDescription ?? p.shortDescription ?? undefined,
@@ -49,7 +49,9 @@ export default async function ProductPage({ params }: Props) {
   if (!p) notFound();
 
   const primary = p.categories.find((c) => c.isPrimary)?.category ?? p.categories[0]?.category;
-  const documentary = p.images.filter((i) => i.kind === "DOCUMENTARY");
+  const wide = stageImage(p.images);
+  // Galería: montajes verticales y fotos reales, en el orden del catálogo
+  const gallery = p.images.filter((i) => (i.kind === "DOCUMENTARY" || i.kind === "STAGED") && i.approved && i.url !== wide?.url);
   const scenes = p.images.filter((i) => i.kind === "AI_SCENE" && i.approved);
   const a = availability(p);
   const related = await relatedByAxes(p.id, p.axes.map((x) => x.axisId));
@@ -77,15 +79,27 @@ export default async function ProductPage({ params }: Props) {
   ];
 
   return (
+    <>
+    {wide && (
+      <section className="relative hidden h-[min(88svh,62.5vw)] bg-papel md:block" aria-label="La pieza en sala">
+        <Image src={wide.url} alt={wide.alt} fill priority sizes="100vw" className="object-cover" />
+        <span className="absolute right-3 bottom-3 bg-marfil/80 px-2 py-1 text-[0.7rem]">Montaje con la fotografía real de la pieza</span>
+      </section>
+    )}
     <div className="px-4 py-8 md:px-8">
       <Breadcrumbs items={[...(primary ? [{ name: primary.name, href: `/${primary.slug}` }] : []), { name: p.title, href: `/pieza/${p.slug}` }]} />
 
       <div className="mt-6 grid gap-10 lg:grid-cols-[3fr_2fr]">
         <section aria-label="Fotografías">
-          <ul className="grid gap-4">
-            {documentary.map((img, i) => (
-              <li key={img.id} className="relative aspect-[4/5] bg-papel">
-                <Image src={img.url} unoptimized={img.url.endsWith(".svg")} alt={img.alt} fill priority={i === 0} sizes="(min-width: 1024px) 60vw, 100vw" className="object-cover" />
+          <ul className="grid gap-6">
+            {gallery.map((img, i) => (
+              <li key={img.id}>
+                <div className="relative bg-papel" style={{ aspectRatio: `${img.width ?? 4} / ${img.height ?? 5}` }}>
+                  <Image src={img.url} unoptimized={img.url.endsWith(".svg")} alt={img.alt} fill priority={i === 0 && !wide} sizes="(min-width: 1024px) 60vw, 100vw" className="object-cover" />
+                </div>
+                <p className="mt-2 text-xs text-piedra">
+                  {img.kind === "STAGED" ? "Montaje con la fotografía real de la pieza" : "Fotografía real"}
+                </p>
               </li>
             ))}
           </ul>
@@ -235,5 +249,6 @@ export default async function ProductPage({ params }: Props) {
         </section>
       )}
     </div>
+    </>
   );
 }
