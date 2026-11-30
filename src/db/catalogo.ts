@@ -11,7 +11,7 @@ import * as s from "./schema";
 
 type Piece = {
   product: Omit<typeof s.products.$inferInsert, "status" | "isDemo" | "stock">;
-  images: { url: string; alt: string; width: number; height: number }[];
+  images: { url: string; alt: string; width: number; height: number; kind: "DOCUMENTARY" | "STAGED" }[];
   primaryCategory: string;
   otherCategories?: string[];
   axes: { slug: string; rationale: string }[];
@@ -43,10 +43,32 @@ export const piezas: Piece[] = [
     },
     images: [
       {
+        url: "/piezas/genoves-sala.jpg",
+        alt: "Montaje: Arpegio de Juan Genovés colgado en una sala de muros claros y suelo de hormigón pulido",
+        width: 2400,
+        height: 1500,
+        kind: "STAGED",
+      },
+      {
+        url: "/piezas/genoves-sala-vertical.jpg",
+        alt: "Montaje: Arpegio de Juan Genovés en una pared blanca de galería junto a un vano con luz natural",
+        width: 1600,
+        height: 2000,
+        kind: "STAGED",
+      },
+      {
+        url: "/piezas/genoves-obra.jpg",
+        alt: "Arpegio de Juan Genovés de frente: multitud de figuras vistas desde arriba sobre anillos verde, naranja, morado y azul alrededor de un centro amarillo",
+        width: 1740,
+        height: 2080,
+        kind: "DOCUMENTARY",
+      },
+      {
         url: "/piezas/genoves-arpegio.jpg",
-        alt: "Arpegio de Juan Genovés enmarcado: multitud de figuras vistas desde arriba sobre anillos verde, naranja, morado y azul alrededor de un centro amarillo",
+        alt: "Arpegio de Juan Genovés en su marco blanco, fotografiado en la pared",
         width: 1932,
         height: 2576,
+        kind: "DOCUMENTARY",
       },
     ],
     primaryCategory: "arte",
@@ -96,10 +118,25 @@ export const piezas: Piece[] = [
     },
     images: [
       {
+        url: "/piezas/cestita-phaidon-peana.jpg",
+        alt: "Montaje: lámpara Cestita sobre los tres tomos de Phaidon Design Classics, en una peana ante un muro de hormigón",
+        width: 2400,
+        height: 1500,
+        kind: "STAGED",
+      },
+      {
+        url: "/piezas/cestita-phaidon-peana-vertical.jpg",
+        alt: "Montaje: lámpara Cestita de Miguel Milá sobre una peana de hormigón, encima de los libros de Phaidon",
+        width: 1600,
+        height: 2000,
+        kind: "STAGED",
+      },
+      {
         url: "/piezas/cestita-phaidon.jpg",
         alt: "Lámpara Cestita de Miguel Milá, con estructura de madera y globo blanco, sobre tres libros amarillos de diseño",
         width: 1932,
         height: 2576,
+        kind: "DOCUMENTARY",
       },
     ],
     primaryCategory: "iluminacion",
@@ -139,10 +176,25 @@ export const piezas: Piece[] = [
     },
     images: [
       {
+        url: "/piezas/cestita-phaidon-peana-vertical.jpg",
+        alt: "Montaje: los tres tomos amarillos de Phaidon Design Classics apilados en una peana de hormigón, con la lámpara Cestita encima",
+        width: 1600,
+        height: 2000,
+        kind: "STAGED",
+      },
+      {
+        url: "/piezas/cestita-phaidon-peana.jpg",
+        alt: "Montaje: los tres volúmenes de Phaidon Design Classics en una peana ante un muro de hormigón",
+        width: 2400,
+        height: 1500,
+        kind: "STAGED",
+      },
+      {
         url: "/piezas/cestita-phaidon.jpg",
         alt: "Los tres tomos amarillos de Phaidon Design Classics apilados, con los números 334-666, 001-333 y 667-999 en el lomo",
         width: 1932,
         height: 2576,
+        kind: "DOCUMENTARY",
       },
     ],
     primaryCategory: "libros",
@@ -167,10 +219,11 @@ export async function loadCatalogo(db: ReturnType<typeof createDb>["db"]) {
           .values({ ...piece.product, status: "PUBLISHED", isDemo: false, stock: 1, publishedAt: new Date() })
           .returning();
 
-    await db.delete(s.productImages).where(and(eq(s.productImages.productId, p.id), eq(s.productImages.kind, "DOCUMENTARY")));
-    await db.insert(s.productImages).values(
-      piece.images.map((img, i) => ({ ...img, productId: p.id, kind: "DOCUMENTARY" as const, approved: true, position: i })),
-    );
+    // Las ambientaciones IA (AI_SCENE) se gestionan en el panel y no se tocan aquí.
+    await db
+      .delete(s.productImages)
+      .where(and(eq(s.productImages.productId, p.id), inArray(s.productImages.kind, ["DOCUMENTARY", "STAGED"])));
+    await db.insert(s.productImages).values(piece.images.map((img, i) => ({ ...img, productId: p.id, approved: true, position: i })));
 
     await db.delete(s.productCategories).where(eq(s.productCategories.productId, p.id));
     await db.insert(s.productCategories).values([

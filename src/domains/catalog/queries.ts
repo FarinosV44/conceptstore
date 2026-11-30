@@ -43,7 +43,11 @@ export async function listProducts(opts: {
       stock: true,
     },
     with: {
-      images: { where: eq(s.productImages.kind, "DOCUMENTARY"), orderBy: asc(s.productImages.position), limit: 1 },
+      images: {
+        where: and(inArray(s.productImages.kind, ["DOCUMENTARY", "STAGED"]), eq(s.productImages.approved, true)),
+        orderBy: asc(s.productImages.position),
+        columns: { url: true, alt: true, kind: true, width: true, height: true },
+      },
       categories: { where: eq(s.productCategories.isPrimary, true), with: { category: true } },
     },
   });
@@ -94,4 +98,17 @@ export function availability(p: { status: string; isDemo: boolean; stock: number
   if (p.status === "RESERVED" || p.stock < 1) return { label: "Reservada", buyable: false, tone: "reserved" as const };
   if (p.saleMode === "ASSISTED") return { label: "Disponible, consulta con nosotros", buyable: true, tone: "ok" as const };
   return { label: "Disponible", buyable: true, tone: "ok" as const };
+}
+
+type Img = { url: string; alt: string; kind: string; width: number | null; height: number | null };
+
+/** Imagen para tarjetas: montaje vertical si existe; si no, la primera foto real. */
+export function cardImage(images: Img[]) {
+  const portrait = (i: Img) => (i.height ?? 1) >= (i.width ?? 1);
+  return images.find((i) => i.kind === "STAGED" && portrait(i)) ?? images.find((i) => i.kind === "DOCUMENTARY") ?? images[0];
+}
+
+/** Imagen de sala a pantalla completa: montaje apaisado. */
+export function stageImage(images: Img[]) {
+  return images.find((i) => i.kind === "STAGED" && (i.width ?? 0) > (i.height ?? 0));
 }
