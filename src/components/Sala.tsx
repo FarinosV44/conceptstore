@@ -38,7 +38,7 @@ export function Sala({
       {headline && <div className="px-4 pt-8 pb-6 md:hidden">{headline}</div>}
       <Link href={href} className="group relative block overflow-hidden bg-papel" aria-label={`${title}, ${formatPrice(priceCents)}`}>
         <div className="relative hidden h-[min(92svh,62.5vw)] md:block">
-          <Image src={wide.url} alt={wide.alt} fill priority={priority} sizes="100vw" className="object-cover transition-transform duration-[1600ms] ease-out group-hover:scale-[1.015]" />
+          <Image src={wide.url} alt={wide.alt} fill priority={priority} sizes="100vw" className="object-cover object-[50%_30%] transition-transform duration-[1600ms] ease-out group-hover:scale-[1.015]" />
         </div>
         <div className="relative aspect-[4/5] md:hidden">
           <Image src={(tall ?? wide).url} alt={(tall ?? wide).alt} fill priority={priority} sizes="100vw" className="object-cover" />
