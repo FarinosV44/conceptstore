@@ -1,0 +1,87 @@
+@import "tailwindcss";
+@import "@fontsource-variable/space-grotesk";
+@import "@fontsource-variable/newsreader";
+@import "@fontsource-variable/newsreader/wght-italic.css";
+
+@theme {
+  --color-marfil: #f1eee6;
+  --color-tinta: #000000;
+  --color-cobalto: #2433d6;
+  --color-ocre: #d9a521;
+  --color-piedra: #8c877c;
+  --color-papel: #e4e0d5;
+  --font-sans: "Space Grotesk Variable", system-ui, sans-serif;
+  --font-serif: "Newsreader Variable", Georgia, serif;
+}
+
+html {
+  background: var(--color-marfil);
+  color: var(--color-tinta);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-cobalto);
+  outline-offset: 3px;
+}
+
+/* Texto curatorial: serif, medida corta, más interlineado */
+.prosa {
+  font-family: var(--font-serif);
+  font-size: 1.1875rem;
+  line-height: 1.6;
+  max-width: 62ch;
+}
+
+/* El manifiesto: tipografía como imagen */
+.manifiesto {
+  font-size: clamp(2.75rem, 9vw, 9.5rem);
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+  font-weight: 500;
+}
+
+.titular {
+  font-size: clamp(1.75rem, 4vw, 3.25rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-weight: 500;
+}
+
+/* La forma del eje gira un cuarto al pasar o enfocar: única microinteracción de la portada */
+.eje-forma {
+  transition: transform 500ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.eje:hover .eje-forma,
+.eje:focus-visible .eje-forma {
+  transform: rotate(90deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+}
+.skip-link:focus {
+  left: 1rem;
+  top: 1rem;
+  z-index: 50;
+  background: var(--color-tinta);
+  color: var(--color-marfil);
+  padding: 0.5rem 1rem;
+}

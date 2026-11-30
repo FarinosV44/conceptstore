@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: objeta
+          POSTGRES_PASSWORD: objeta
+          POSTGRES_DB: objeta
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U objeta" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://objeta:objeta@localhost:5432/objeta
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
+      # Solo para CI: no es un secreto real
+      SESSION_SECRET: ci-only-session-secret-not-used-anywhere-else-000
+      SEED_ADMIN_EMAIL: ci@example.com
+      SEED_ADMIN_PASSWORD: ci-only-password-123
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - name: Migraciones y seed
+        run: |
+          npx tsx src/db/migrate.ts
+          npx tsx src/db/seed.ts
+      - run: npm test
+      - run: npm run build

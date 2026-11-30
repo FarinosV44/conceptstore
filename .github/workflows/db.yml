@@ -1,0 +1,41 @@
+# Migraciones y datos iniciales de la base de datos de producción.
+# Se lanza a mano desde GitHub: Actions -> "Base de datos" -> Run workflow.
+# Necesita estos secretos del repositorio (Settings -> Secrets and variables -> Actions):
+#   PROD_DATABASE_URL, SEED_ADMIN_EMAIL, SEED_ADMIN_PASSWORD
+name: Base de datos
+
+on:
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: "Cargar categorías, ejes, portada y usuario administrador"
+        type: boolean
+        default: false
+      demo:
+        description: "Incluir las 8 piezas de demostración ficticias"
+        type: boolean
+        default: false
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      DATABASE_URL: ${{ secrets.PROD_DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Aplicar migraciones
+        run: npx tsx src/db/migrate.ts
+      - name: Datos iniciales
+        if: ${{ inputs.seed }}
+        env:
+          NODE_ENV: production
+          SEED_DEMO: ${{ inputs.demo }}
+          SEED_ADMIN_EMAIL: ${{ secrets.SEED_ADMIN_EMAIL }}
+          SEED_ADMIN_PASSWORD: ${{ secrets.SEED_ADMIN_PASSWORD }}
+        run: npx tsx src/db/seed.ts
