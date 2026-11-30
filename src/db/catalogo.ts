@@ -105,7 +105,7 @@ export const piezas: Piece[] = [
     primaryCategory: "iluminacion",
     otherCategories: ["objetos-de-diseno"],
     axes: [
-      { slug: "materia", rationale: "La forma sale de la madera curvada: cuatro patas, un aro y un asa sostienen el globo sin tornillería a la vista." },
+      { slug: "materia", rationale: "La forma sale de la madera curvada: cuatro patas, un aro y un asa sujetan el globo." },
       { slug: "dialogos", rationale: "La fotografiamos sobre los tres tomos de Phaidon Design Classics: un clásico del diseño español encima de la enciclopedia de los clásicos." },
     ],
     design: { designer: "Miguel Milá, 1962" },
